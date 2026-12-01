@@ -1,0 +1,132 @@
+<svg viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e2538"/>
+      <stop offset="1" stop-color="#161b2b"/>
+    </linearGradient>
+    <linearGradient id="nodeBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="nodeTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="nodeGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#16a34a"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1040" height="620" fill="#0b0e18"/>
+
+  <text x="40" y="44" font-size="20" font-weight="700" fill="#e2e8f0">k8s-time-based-scaler</text>
+  <text x="40" y="66" font-size="12.5" fill="#8b93a7">Control-plane integration and reconciliation path</text>
+
+  <!-- Cluster outer panel -->
+  <rect x="40" y="90" width="960" height="490" rx="16" fill="url(#panel)" stroke="#2c3550" stroke-width="1.5"/>
+  <text x="62" y="116" font-size="11.5" font-weight="700" fill="#64748b" letter-spacing="1.5">KUBERNETES CLUSTER</text>
+
+  <!-- Control plane sub-panel -->
+  <rect x="70" y="135" width="420" height="180" rx="12" fill="#11182b" stroke="#2c3550" stroke-width="1"/>
+  <text x="90" y="158" font-size="12" font-weight="700" fill="#93a3bf" letter-spacing="1">CONTROL PLANE</text>
+
+  <!-- kube-apiserver -->
+  <circle cx="150" cy="215" r="42" fill="url(#nodeBlue)" filter="url(#soft)"/>
+  <text x="150" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="#eff6ff">kube-</text>
+  <text x="150" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#eff6ff">apiserver</text>
+
+  <!-- etcd -->
+  <rect x="235" y="183" width="80" height="64" rx="10" fill="#1f2a44" stroke="#3b4668" stroke-width="1.5"/>
+  <ellipse cx="275" cy="195" rx="34" ry="9" fill="#334162" stroke="#49577f"/>
+  <text x="275" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="#cbd5e1">etcd</text>
+  <text x="275" y="236" text-anchor="middle" font-size="9.5" fill="#8b93a7">Scaler objects</text>
+
+  <!-- Scaler Operator Pod -->
+  <rect x="340" y="175" width="135" height="90" rx="12" fill="url(#nodeTeal)" filter="url(#soft)"/>
+  <text x="407" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#042f2e">Scaler</text>
+  <text x="407" y="215" text-anchor="middle" font-size="11.5" font-weight="700" fill="#042f2e">Operator</text>
+  <text x="407" y="233" text-anchor="middle" font-size="9.5" fill="#043d3b">reconcile loop</text>
+  <text x="407" y="247" text-anchor="middle" font-size="9.5" fill="#043d3b">(checks UTC hour, 30s tick)</text>
+
+  <!-- arrows control plane -->
+  <path d="M192,215 L235,215" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrowG)"/>
+  <path d="M315,205 L340,205" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrowG)"/>
+  <path d="M340,230 L315,230" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrowG)"/>
+  <text x="325" y="198" text-anchor="middle" font-size="8.5" fill="#8b93a7">watch</text>
+  <text x="325" y="247" text-anchor="middle" font-size="8.5" fill="#8b93a7">get/update</text>
+
+  <!-- Scaler CR spec card -->
+  <rect x="70" y="340" width="420" height="200" rx="12" fill="#11182b" stroke="#2c3550" stroke-width="1"/>
+  <text x="90" y="364" font-size="12" font-weight="700" fill="#93a3bf" letter-spacing="1">SCALER RESOURCE (spec)</text>
+  <rect x="90" y="378" width="380" height="140" rx="8" fill="#0b0e18" stroke="#273151"/>
+  <text x="108" y="402" font-size="12" fill="#93c5fd" font-family="'Courier New', monospace">kind: Scaler</text>
+  <text x="108" y="422" font-size="12" fill="#e2e8f0" font-family="'Courier New', monospace">start: 3</text>
+  <text x="108" y="442" font-size="12" fill="#e2e8f0" font-family="'Courier New', monospace">end: 20</text>
+  <text x="108" y="462" font-size="12" fill="#e2e8f0" font-family="'Courier New', monospace">replicas: 10</text>
+  <text x="108" y="482" font-size="12" fill="#e2e8f0" font-family="'Courier New', monospace">deployments:</text>
+  <text x="124" y="502" font-size="12" fill="#e2e8f0" font-family="'Courier New', monospace">- name: nginx</text>
+
+  <!-- arrow spec up to operator -->
+  <path d="M407,340 L407,265" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrowG)"/>
+  <text x="430" y="305" font-size="9" fill="#8b93a7">read spec</text>
+
+  <!-- Workload plane panel -->
+  <rect x="560" y="135" width="400" height="405" rx="12" fill="#11182b" stroke="#2c3550" stroke-width="1"/>
+  <text x="580" y="158" font-size="12" font-weight="700" fill="#93a3bf" letter-spacing="1">TARGET NAMESPACE</text>
+
+  <!-- Deployment box -->
+  <rect x="585" y="180" width="350" height="320" rx="12" fill="#0f1b14" stroke="#1f4d33" stroke-width="1.5"/>
+  <text x="760" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#86efac">Deployment: nginx</text>
+  <text x="760" y="224" text-anchor="middle" font-size="10" fill="#4ade80">replicas → 10 (while active)</text>
+
+  <!-- Pods grid -->
+  <g>
+    <!-- row 1 -->
+    <circle cx="625" cy="265" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <circle cx="680" cy="265" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <circle cx="735" cy="265" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <circle cx="790" cy="265" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <circle cx="845" cy="265" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <!-- row 2 -->
+    <circle cx="625" cy="320" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <circle cx="680" cy="320" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <circle cx="735" cy="320" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <circle cx="790" cy="320" r="22" fill="url(#nodeGreen)" filter="url(#soft)"/>
+    <circle cx="845" cy="320" r="22" fill="#1b2d22" stroke="#2f5a3f" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="845" y="325" text-anchor="middle" font-size="9" fill="#5b8c6d">+1</text>
+    <g font-size="9" font-weight="700" fill="#06341e">
+      <text x="625" y="269" text-anchor="middle">pod</text>
+      <text x="680" y="269" text-anchor="middle">pod</text>
+      <text x="735" y="269" text-anchor="middle">pod</text>
+      <text x="790" y="269" text-anchor="middle">pod</text>
+      <text x="845" y="269" text-anchor="middle">pod</text>
+      <text x="625" y="324" text-anchor="middle">pod</text>
+      <text x="680" y="324" text-anchor="middle">pod</text>
+      <text x="735" y="324" text-anchor="middle">pod</text>
+      <text x="790" y="324" text-anchor="middle">pod</text>
+    </g>
+  </g>
+
+  <text x="760" y="368" text-anchor="middle" font-size="9.5" fill="#64748b">kube-scheduler places these Pods on nodes — the operator only sets the replica count</text>
+
+  <!-- Status box -->
+  <rect x="605" y="390" width="310" height="90" rx="10" fill="#0b0e18" stroke="#273151"/>
+  <text x="625" y="412" font-size="11" font-weight="700" fill="#93a3bf">status (Scaler)</text>
+  <text x="625" y="432" font-size="11" fill="#e2e8f0" font-family="'Courier New', monospace">lastChecked: 14:30 UTC</text>
+  <text x="625" y="450" font-size="11" fill="#e2e8f0" font-family="'Courier New', monospace">windowActive: true</text>
+  <text x="625" y="468" font-size="11" fill="#e2e8f0" font-family="'Courier New', monospace">currentReplicas: 10</text>
+
+  <!-- arrow operator -> deployment -->
+  <path d="M475,210 C 520,210 540,185 585,195" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arrowG)"/>
+  <text x="520" y="190" text-anchor="middle" font-size="9" fill="#8b93a7">update replicas</text>
+
+  <!-- footer -->
+  <text x="520" y="605" text-anchor="middle" font-size="11" fill="#5b6478">Reconciliation tick: 30s · Comparison basis: current UTC hour vs. spec.start / spec.end</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyYWNkZTM0Ny0xMjZlLTRlODItYWE2OS01MTZlMzVhNTc3OTMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaF4LvMy6DYQdrr70NGA/cosAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowYTg4MWRkNy1lMGFhLTQ5ZjQtOTBiNi0zMmVjYTBmOGY4MWNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoFQlO/LwwIf36Wj4MAj3aFAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggmKLfXYMlk9CacfJ2QnJbPPWJQtZZjOSD/ga1VN0yBXukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJbnhQrCGSCZEzgiVc0HO4AAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEq3YPcEv9cwoRpYSG5Cu/pfFG4TXjzs5B2FCJ+8GJuxZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSFrZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjJhY2RlMzQ3LTEyNmUtNGU4Mi1hYTY5LTUxNmUzNWE1Nzc5My9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjI0OGMyYTNmLTI5YzItNDlhZC1iYmY0LTdhYWRhN2UzMzljZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCYot9dgyWT0Jpx8nZCcls89YlC1lmM5IP+BrVU3TIFe6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggoMXPRFYhMioT2pmyQbGXY9kug9J635eFbihrZgZRGFWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggjblLC4niNWrXLTLa8MSbXsUXtK4A8FJ2hXtyOAp1fst0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQDE6Uand9JLnliSOlxEzjgeJ4w5A89x2D2JR7qY901hSz34X02YW3YZwaDn3BNBx53GlO5t8r13xC9TymqkEdnQ=</c2pa:manifest></metadata></svg>

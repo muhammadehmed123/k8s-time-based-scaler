@@ -9,7 +9,9 @@ Create a `Scaler` resource, choose the hours it should be active, set a target r
 ## Contents
 
 - [How it works](#how-it-works)
+- [Architecture overview](#architecture-overview)
 - [Scaler configuration](#scaler-configuration)
+- [Schedule visualization](#schedule-visualization)
 - [Quick start](#quick-start)
 - [Build and test](#build-and-test)
 - [Deploy the operator in a cluster](#deploy-the-operator-in-a-cluster)
@@ -25,6 +27,16 @@ Create a `Scaler` resource, choose the hours it should be active, set a target r
 5. It checks again after 30 seconds.
 
 The API types are defined in [`api/v1alpha1/scaler_types.go`](api/v1alpha1/scaler_types.go), and the reconciliation logic is in [`controllers/scaler_controller.go`](controllers/scaler_controller.go).
+
+## Architecture overview
+
+The diagram below shows the main interaction: Kubernetes stores the `Scaler` resource, the operator reads its desired schedule, and the controller updates the referenced Deployment when the schedule is active. Kubernetes' built-in scheduler continues to place the resulting Pods on nodes.
+
+<p align="center">
+  <img src="docs/images/architecture-diagram-v2.svg" alt="Architecture diagram showing the Scaler resource, operator reconciliation loop, Kubernetes API, and target Deployment" width="960">
+</p>
+
+<p align="center"><em>Conceptual architecture. The status fields illustrated are examples; the current Scaler API exposes a single status string.</em></p>
 
 ## Scaler configuration
 
@@ -53,6 +65,16 @@ spec:
 | `deployments` | Deployments to update; each entry requires a `name` and `namespace` |
 
 The start and end hours are inclusive. In the example, the controller targets 10 replicas from 03:00 through 20:59 UTC. The schedule has hour-level precision; it does not accept minutes or a timezone setting.
+
+## Schedule visualization
+
+This timeline illustrates the sample schedule across a UTC day:
+
+<p align="center">
+  <img src="docs/images/time-window-diagram-v2.svg" alt="UTC timeline showing the Scaler active from 03:00 through 20:59 with a target of 10 replicas" width="960">
+</p>
+
+<p align="center"><em>During the active window, the controller targets 10 replicas. Outside it, the controller takes no scaling action; the chart's zero baseline is illustrative and does not mean the Deployment is scaled to zero.</em></p>
 
 ## Quick start
 

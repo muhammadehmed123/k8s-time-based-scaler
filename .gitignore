@@ -128,3 +128,7 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Local source diagrams; the README uses copies under docs/images.
+/architecture-diagram-v2.svg
+/time-window-diagram-v2.svg
