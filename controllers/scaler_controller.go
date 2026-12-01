@@ -41,6 +41,7 @@ type ScalerReconciler struct {
 //+kubebuilder:rbac:groups=api.soumyadip.k8s,resources=scalers,verbs=get;list;watch;create;update;patch;delete
 //+kubebuilder:rbac:groups=api.soumyadip.k8s,resources=scalers/status,verbs=get;update;patch
 //+kubebuilder:rbac:groups=api.soumyadip.k8s,resources=scalers/finalizers,verbs=update
+//+kubebuilder:rbac:groups=apps,resources=deployments,verbs=get;update
 
 // Reconcile is part of the main kubernetes reconciliation loop which aims to
 // move the current state of the cluster closer to the desired state.
@@ -99,7 +100,7 @@ func scaleDeployment(scaler *apiv1alpha1.Scaler, r *ScalerReconciler, ctx contex
 			return err
 		}
 
-		if dep.Spec.Replicas != &replicas {
+		if dep.Spec.Replicas == nil || *dep.Spec.Replicas != replicas {
 			dep.Spec.Replicas = &replicas
 			err := r.Update(ctx, dep)
 			if err != nil {

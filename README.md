@@ -1,52 +1,160 @@
 # k8s-time-based-scaler
 
-A lightweight Kubernetes operator for scheduled Deployment scaling. Define a daily UTC time window, choose a target replica count, and let the controller periodically update the Deployments you specify.
+A lightweight Kubernetes operator that sets the replica count of selected Deployments during a daily UTC time window.
 
-## Installation
+Create a `Scaler` resource, choose the hours it should be active, set a target replica count, and name the Deployments to manage. The controller checks the schedule and updates those Deployments while the window is active.
 
-To get started with this project, follow these steps:
+> **This is a time-based Deployment scaler, not a Pod scheduler.** Kubernetes' built-in scheduler still decides which nodes run the Pods.
 
-1. Initialize the Go module:
+## Contents
 
-go mod init github.com/muhammadehmed123/k8s-time-based-scaler
+- [How it works](#how-it-works)
+- [Scaler configuration](#scaler-configuration)
+- [Quick start](#quick-start)
+- [Build and test](#build-and-test)
+- [Deploy the operator in a cluster](#deploy-the-operator-in-a-cluster)
+- [Repository layout](#repository-layout)
+- [Current behavior and limitations](#current-behavior-and-limitations)
 
-2. Initialize the Operator SDK:
+## How it works
 
-operator-sdk init --plugins go/v3 --domain soumyadip.k8s --owner "Soumyadip Chowdhury" --repo github.com/muhammadehmed123/k8s-time-based-scaler
+1. Install the `Scaler` CustomResourceDefinition (CRD) in a Kubernetes cluster.
+2. Create a `Scaler` custom resource with a time window, target replica count, and Deployment references.
+3. The Go controller reads the resource and checks the current **UTC hour**.
+4. If the hour is within the configured window, it updates the referenced Deployments to the requested replica count.
+5. It checks again after 30 seconds.
 
+The API types are defined in [`api/v1alpha1/scaler_types.go`](api/v1alpha1/scaler_types.go), and the reconciliation logic is in [`controllers/scaler_controller.go`](controllers/scaler_controller.go).
 
-3. Create the API definition:
+## Scaler configuration
 
-operator-sdk create api --kind Scaler --group api --version v1alpha1
+Here is the included example:
 
+```yaml
+apiVersion: api.soumyadip.k8s/v1alpha1
+kind: Scaler
+metadata:
+  name: scaler-sample
+  namespace: default
+spec:
+  start: 3
+  end: 20
+  replicas: 10
+  deployments:
+    - name: nginx
+      namespace: default
+```
 
-4. Generate the required manifests:
+| Field | Description |
+|---|---|
+| `start` | First active UTC hour, from `0` to `23` |
+| `end` | Last active UTC hour, from `0` to `23` |
+| `replicas` | Target number of Deployment replicas |
+| `deployments` | Deployments to update; each entry requires a `name` and `namespace` |
 
-make manifests
+The start and end hours are inclusive. In the example, the controller targets 10 replicas from 03:00 through 20:59 UTC. The schedule has hour-level precision; it does not accept minutes or a timezone setting.
 
-5. Apply the CRD (Custom Resource Definition):
+## Quick start
 
-kubectl apply -f config/crd/bases/api.soumyadip.k8s_scalers.yaml
+### Prerequisites
 
-## Usage
+- A Kubernetes cluster and a working `kubectl` context
+- Go 1.19 or later
+- GNU Make and Bash for the supplied Makefile targets
+- Permission for the identity running the controller to read and update the target Deployments
 
-Once the installation is complete, you can start using the Pod Scheduler. Here are a few example commands to interact with it:
+Docker is additionally required to build and publish a controller image for an in-cluster deployment.
 
-- List all the available CRDs:
+### Run the controller locally
 
-kubectl get crd
+From a terminal in the project directory:
 
-- Create a deployment using the Pod Scheduler:
+```sh
+make install
+make run
+```
 
-kubectl create deploy nginx --image=nginx
+`make install` installs the CRD. `make run` starts the controller using the Kubernetes credentials in your current environment, usually your active `kubectl` context. Keep it running.
 
-- Delete a deployment:
+In a second terminal, create a Deployment and apply the sample `Scaler`:
 
-kubectl delete deployment nginx
+```sh
+kubectl create deployment nginx --image=nginx
+kubectl apply -f config/samples/api_v1alpha1_scaler.yaml
+```
 
+The sample is active from 03:00 to 20:00 UTC. If the current UTC hour is outside that window, it will not change the Deployment. To try it at another time, edit `start` and `end` in the sample before applying it.
 
-The sample Scaler sets the listed Deployment to 10 replicas between 03:00 and 20:00 UTC. Outside that window, this controller does not change the replica count.
+Inspect the resources:
+
+```sh
+kubectl get scaler scaler-sample -n default -o yaml
+kubectl get deployment nginx -n default
+kubectl get pods -n default -l app=nginx
+```
+
+To remove the example:
+
+```sh
+kubectl delete -f config/samples/api_v1alpha1_scaler.yaml
+kubectl delete deployment nginx -n default
+```
+
+To remove the CRD as well, run `make uninstall`. **Deleting a CRD also deletes all custom resources of that kind in the cluster**, so only do this when you no longer need any `Scaler` resources.
+
+## Build and test
+
+The repository includes Make targets for generating manifests, formatting, vetting, testing, and building:
+
+```sh
+make build
+make test
+```
+
+`make test` sets up Kubernetes test assets with `envtest`; the first run may download the required tools and assets. The Makefile defaults to Kubernetes test assets version `1.26.0`.
+
+## Deploy the operator in a cluster
+
+The Makefile can build and push the controller image, then deploy the manager and CRD:
+
+```sh
+make docker-build IMG=ghcr.io/YOUR_ORG/k8s-time-based-scaler:latest
+make docker-push IMG=ghcr.io/YOUR_ORG/k8s-time-based-scaler:latest
+make deploy IMG=ghcr.io/YOUR_ORG/k8s-time-based-scaler:latest
+```
+
+Replace `YOUR_ORG` with an image registry namespace you can publish to. The machine running these commands must be able to build and push the image, and `kubectl` must point to the cluster where you want to install the operator.
+
+> **Review RBAC scope:** the manager's ClusterRole grants `get` and `update` access to Deployments across the cluster so it can manage targets in different namespaces. For production, consider restricting these permissions to only the namespaces and Deployments the operator needs to manage.
+
+The controller image is built from the [`Dockerfile`](Dockerfile). The manager Deployment, CRD, and RBAC resources are assembled from the [`config/`](config) manifests using Kustomize.
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| [`api/v1alpha1/`](api/v1alpha1/) | `Scaler` API types and generated deep-copy code |
+| [`controllers/`](controllers/) | Reconciliation logic and controller test setup |
+| [`config/crd/`](config/crd/) | CRD definition and related Kustomize configuration |
+| [`config/samples/`](config/samples/) | Example `Scaler` resource |
+| [`config/rbac/`](config/rbac/) | Manager service account and RBAC manifests |
+| [`config/manager/`](config/manager/) | Controller manager Deployment |
+| [`main.go`](main.go) | Controller manager startup, health checks, and controller registration |
+| [`Makefile`](Makefile) | Development, build, test, and deployment targets |
+| [`Dockerfile`](Dockerfile) | Container image build for the manager |
+
+## Current behavior and limitations
+
+- **UTC only:** the controller uses UTC, and the schedule supports whole hours only.
+- **Same-day windows only:** `start` must be less than or equal to `end` for the current comparison to match. Overnight windows such as 20:00–03:00 are not supported.
+- **No automatic scale-down outside the window:** outside the active hours, the controller leaves the Deployment at its current replica count. It does not restore a previous value or set replicas to zero.
+- **Cluster-wide Deployment access:** the supplied ClusterRole allows the manager to read and update Deployments throughout the cluster. Review this permission scope before production use.
+- **Basic status reporting:** the `Scaler` has a simple status field. Error paths return reconciliation errors, but do not reliably persist a `Failed` status.
+
+These are limitations of the current implementation, not Kubernetes scheduling guarantees.
 
 ## Contributing
 
-Contributions to this project are welcome! If you encounter any issues, have feature requests, or want to contribute improvements, please open an issue or submit a pull request on the [GitHub repository](https://github.com/muhammadehmed123/k8s-time-based-scaler).
+Issues and pull requests are welcome. Please include a clear description of the change and how it was tested.
+
+Project repository: [github.com/muhammadehmed123/k8s-time-based-scaler](https://github.com/muhammadehmed123/k8s-time-based-scaler)
